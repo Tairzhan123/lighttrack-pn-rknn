@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lighttrack-control"
+version = "1.0.0"
+description = "Event-driven LightTrack RKNN visual tracking, state estimation, guidance, and hardened GStreamer preview/recording for RK3588."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "scipy>=1.10",
+    "filterpy>=1.4.5",
+    "PyYAML>=6.0",
+    "pymavlink>=2.4",
+    "pyserial>=3.5",
+]
+
+[project.optional-dependencies]
+bench = [
+    "scikit-image>=0.25",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+lighttrack-control = "lighttrack_control.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["lighttrack_control*"]

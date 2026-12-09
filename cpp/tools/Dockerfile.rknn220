@@ -1,0 +1,18 @@
+FROM python:3.10-slim
+
+ENV PIP_NO_CACHE_DIR=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --index-url https://mirrors.aliyun.com/pypi/simple/ \
+    --extra-index-url https://pypi.org/simple \
+    numpy==1.26.4 protobuf==3.20.3 onnx==1.14.1 onnxruntime==1.16.0 \
+    scipy psutil ruamel.yaml tqdm fast-histogram opencv-python-headless requests \
+    && pip install --no-deps --index-url https://mirrors.aliyun.com/pypi/simple/ \
+    --extra-index-url https://pypi.org/simple \
+    rknn-toolkit2==2.2.0
+
+WORKDIR /work

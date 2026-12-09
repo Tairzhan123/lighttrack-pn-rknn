@@ -1,0 +1,14 @@
+model_type: PINHOLE
+image_width: 1920
+image_height: 1080
+projection_parameters:
+  fx: 1480.0
+  fy: 1480.0
+  cx: 960.0
+  cy: 540.0
+distortion_parameters:
+  k1: 0.0
+  k2: 0.0
+  p1: 0.0
+  p2: 0.0
+  k3: 0.0

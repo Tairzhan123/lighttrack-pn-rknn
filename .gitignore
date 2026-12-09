@@ -1,0 +1,23 @@
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Unrelated workspace & heavy artifacts
+high_alt_drone_ws/
+cpp/build_rk3576/
+cpp/sysroot/
+build/
+logs/
+recordings/
+*.bin
+*.BIN
+*.jsonl
+
+# OS / editor noise
+.DS_Store
+*.swp
+*.swo

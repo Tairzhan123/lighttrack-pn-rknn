@@ -1,0 +1,1 @@
+"""LightTrack accompaniment application components."""

@@ -1,0 +1,99 @@
+{
+  "camera": {
+    "device": 33,
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "timestamp_source": "hardware_monotonic",
+    "pixel_format": "UYVY",
+    "buffer_count": 4,
+    "read_timeout_ms": 1000
+  },
+  "video": {
+    "width": 1280,
+    "height": 720
+  },
+  "image_processing": {
+    "backend": "rga",
+    "rga_library": "../build/liblighttrack_rga.so",
+    "allow_cpu_fallback": true,
+    "color_space": "bt601_limited"
+  },
+  "recording": {
+    "enabled": false,
+    "path": "../recordings/flight.mp4",
+    "codec": "h264",
+    "overwrite": false
+  },
+  "preview": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 17833,
+    "jpeg_quality": 78
+  },
+  "network": {
+    "remote_host": "192.168.1.101",
+    "video_port": 3452,
+    "detection_port": 12345,
+    "listen_host": "0.0.0.0",
+    "listen_port": 4444,
+    "heartbeat_message": "ruska"
+  },
+  "mavlink": {
+    "device": "/dev/ttyACM0",
+    "baud": 921600
+  },
+  "ptz": {
+    "type": "none",
+    "device": "/dev/ttyUSB0",
+    "baud": 2400,
+    "address": 1,
+    "command_timeout_s": 0.25
+  },
+  "models": {
+    "tracker_template": "../models/z_model_normal.rknn",
+    "tracker_search": "../models/x_model_normal.rknn",
+    "detector": "../models/yolov7_tiny_cap.rknn",
+    "calibration": "camera.example.yaml"
+  },
+  "logging": {
+    "enabled": true,
+    "directory": "../logs",
+    "sync_interval_s": 1.0
+  },
+  "tracker_guard": {
+    "enabled": true,
+    "window_s": 0.5,
+    "max_size_log_rate": 1.2,
+    "max_aspect_log_rate": 1.2,
+    "size_slack": 1.15,
+    "aspect_slack": 1.3,
+    "center_slack": 0.5,
+    "max_center_speed_boxes_s": 3.0,
+    "recovery_s": 0.5,
+    "reacquire_s": 0.75,
+    "lost_timeout_s": 3.0,
+    "max_frame_gap_s": 0.5,
+    "min_confidence": 0.7,
+    "edge_margin_px": 2.0
+  },
+  "tracker_policy": {
+    "peak_separation_enabled": true,
+    "min_peak_separation": 0.25,
+    "ambiguous_peak_separation": 0.38,
+    "template_memory_enabled": true,
+    "recovery_min_anchor_similarity": 0.40,
+    "template_ema_alpha": 0.05,
+    "template_stable_streak": 30,
+    "template_update_interval": 90,
+    "log_box_filter_enabled": true,
+    "spiral_recovery_enabled": true,
+    "local_recovery_s": 2.0,
+    "reacquisition_confirmations": 2,
+    "scale_jump_ratio": 1.20
+  },
+  "vehicle_profile": "vehicle_quad_x_615_siyi_n7.json",
+  "stable_frame_threshold": 30,
+  "attitude_history_size": 500,
+  "static_debug": false
+}

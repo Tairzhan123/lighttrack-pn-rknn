@@ -1,0 +1,111 @@
+{
+  "hardware": {
+    "platform": "rk3588",
+    "tracker_z_core_mask": "NPU_CORE_1",
+    "tracker_x_core_mask": "NPU_CORE_0",
+    "detector_tpes": 3,
+    "detector_core_masks": ["NPU_CORE_0", "NPU_CORE_1", "NPU_CORE_2"],
+    "tracker_even": 1,
+    "tracker_exemplar_size": 127,
+    "tracker_input_rgb": true,
+    "tracker_input_uint8": true,
+    "emit_debug_crops": false
+  },
+  "camera": {
+    "device": 33,
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "timestamp_source": "hardware_monotonic",
+    "pixel_format": "UYVY",
+    "buffer_count": 2,
+    "read_timeout_ms": 1000
+  },
+  "video": {
+    "width": 1280,
+    "height": 720
+  },
+  "image_processing": {
+    "backend": "rga",
+    "rga_library": "../build/liblighttrack_rga.so",
+    "allow_cpu_fallback": true,
+    "color_space": "bt601_limited"
+  },
+  "recording": {
+    "enabled": false,
+    "path": "../recordings/flight_rk3588.mp4",
+    "codec": "h264",
+    "overwrite": false
+  },
+  "preview": {
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 17833,
+    "jpeg_quality": 78
+  },
+  "network": {
+    "remote_host": "192.168.1.101",
+    "video_port": 3452,
+    "detection_port": 12345,
+    "listen_host": "0.0.0.0",
+    "listen_port": 4444,
+    "heartbeat_message": "ruska"
+  },
+  "mavlink": {
+    "device": "/dev/ttyACM0",
+    "baud": 921600
+  },
+  "ptz": {
+    "type": "none",
+    "device": "/dev/ttyUSB0",
+    "baud": 2400,
+    "address": 1,
+    "command_timeout_s": 0.25
+  },
+  "models": {
+    "tracker_template": "../models/rk3588/lighttrack_init_rk3588_int8.rknn",
+    "tracker_search": "../models/rk3588/lighttrack_update_rk3588_256_int8.rknn",
+    "detector": "../models/rk3588/yolov7_tiny_cap.rknn",
+    "calibration": "camera.example.yaml"
+  },
+  "logging": {
+    "enabled": true,
+    "directory": "../logs",
+    "sync_interval_s": 1.0
+  },
+  "tracker_guard": {
+    "enabled": true,
+    "window_s": 0.5,
+    "max_size_log_rate": 0.65,
+    "max_aspect_log_rate": 0.45,
+    "size_slack": 1.12,
+    "aspect_slack": 1.20,
+    "center_slack": 0.5,
+    "max_center_speed_boxes_s": 3.0,
+    "recovery_s": 0.2,
+    "reacquire_s": 0.75,
+    "lost_timeout_s": 3.0,
+    "max_frame_gap_s": 0.5,
+    "min_confidence": 0.7,
+    "edge_margin_px": 2.0
+  },
+  "tracker_policy": {
+    "peak_separation_enabled": true,
+    "min_peak_separation": 0.10,
+    "ambiguous_peak_separation": 0.20,
+    "template_memory_enabled": true,
+    "recovery_min_anchor_similarity": 0.30,
+    "template_ema_alpha": 0.05,
+    "template_stable_streak": 30,
+    "template_update_interval": 90,
+    "log_box_filter_enabled": true,
+    "spiral_recovery_enabled": true,
+    "local_recovery_s": 2.0,
+    "reacquisition_confirmations": 2,
+    "scale_jump_ratio": 1.20
+  },
+  "vehicle_profile": "vehicle_quad_x_615_siyi_n7.json",
+  "stable_frame_threshold": 10,
+  "attitude_history_size": 500,
+  "static_debug": false
+}
