@@ -11,11 +11,21 @@ high_alt_drone_ws/
 cpp/build_rk3576/
 cpp/sysroot/
 build/
+install/
+log/
 logs/
 recordings/
 *.bin
 *.BIN
 *.jsonl
+
+# Heavy datasets & generated outputs in wildnavonnx / cbba_swarm_control
+wildnavonnx/assets/
+wildnavonnx/dataset/
+wildnavonnx/preprocessed_images/
+wildnavonnx/quantization_data/
+wildnavonnx/results/*.png
+cbba_swarm_control/baseline_*.png
 
 # OS / editor noise
 .DS_Store

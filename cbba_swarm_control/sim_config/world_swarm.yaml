@@ -1,0 +1,109 @@
+world_name: "empty"
+origin: 
+    latitude: 40.337494
+    longitude: -3.883197
+    altitude: 100.0
+drones:
+  # --- ПЕРВЫЙ РЯД (Y = -2.0) ---
+  - model_type: "quadrotor_base"
+    model_name: "drone0"
+    flight_time: 60
+    xyz:
+      - -4.0
+      - -2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone1"
+    flight_time: 60
+    xyz:
+      - -2.0
+      - -2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone2"
+    flight_time: 60
+    xyz:
+      - 0.0
+      - -2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone3"
+    flight_time: 60
+    xyz:
+      - 2.0
+      - -2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone4"
+    flight_time: 60
+    xyz:
+      - 4.0
+      - -2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+
+  # --- ВТОРОЙ РЯД (Y = 2.0) ---
+  - model_type: "quadrotor_base"
+    model_name: "drone5"
+    flight_time: 60
+    xyz:
+      - -4.0
+      - 2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone6"
+    flight_time: 60
+    xyz:
+      - -2.0
+      - 2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone7"
+    flight_time: 60
+    xyz:
+      - 0.0
+      - 2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone8"
+    flight_time: 60
+    xyz:
+      - 2.0
+      - 2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"
+  - model_type: "quadrotor_base"
+    model_name: "drone9"
+    flight_time: 60
+    xyz:
+      - 4.0
+      - 2.0
+      - 0.2
+    payload:
+      - model_type: "gps"
+        model_name: "gps"

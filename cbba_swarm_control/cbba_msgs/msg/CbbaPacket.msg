@@ -1,0 +1,9 @@
+string bidder_id
+uint32[] task_ids
+float32[] prices
+string[] winners
+uint64[] timestamps
+uint8 state
+uint32 proposed_tasks
+uint64 boot_time_ns
+uint32 seq_num
