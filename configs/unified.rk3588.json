@@ -1,0 +1,97 @@
+{
+  "hardware": {
+    "platform": "rk3588",
+    "autopilot": "arducopter",
+    "npu_cores": 3,
+    "lighttrack_runtime_config": "configs/runtime.rk3588.json",
+    "npu_allocation": {
+      "detector_cores": ["NPU_CORE_0"],
+      "lighttrack_search_core": "NPU_CORE_0",
+      "lighttrack_template_core": "NPU_CORE_1",
+      "wildnav_cores": ["NPU_CORE_1", "NPU_CORE_2"],
+      "pause_wildnav_in_terminal": true
+    },
+    "models": {
+      "detector": "models/rk3588/yolov7_tiny_cap.rknn",
+      "tracker_template": "models/rk3588/lighttrack_init_rk3588_int8.rknn",
+      "tracker_search": "models/rk3588/lighttrack_update_rk3588_256_int8.rknn",
+      "wildnav_superpoint": "models/rk3588/superpoint_800_640x640.rknn",
+      "wildnav_lightglue": "models/rk3588/superpoint_lightglue.rknn"
+    },
+    "rates_hz": {
+      "control_loop": 30.0,
+      "detector_search": 10.0,
+      "wildnav_denied": 1.0,
+      "wildnav_antispoof": 0.33,
+      "dtof": 50.0,
+      "optflow": 50.0,
+      "imu_attitude": 100.0
+    }
+  },
+  "mission": {
+    "base_transit_alt_m": 25.0,
+    "altitude_layer_step_m": 3.0,
+    "altitude_layers": 5,
+    "sector_arrival_radius_m": 8.0,
+    "reattack_climb_alt_m": 22.0,
+    "max_reattacks": 2,
+    "target_lost_timeout_s": 2.5,
+    "low_battery_rtb_pct": 22.0,
+    "critical_battery_land_pct": 12.0,
+    "min_safe_agl_m": 3.5,
+    "terminal_commit_range_m": 6.0,
+    "lighttrack_confirm_frames": 5
+  },
+  "navigation": {
+    "min_satellites": 6,
+    "max_hdop": 2.5,
+    "gps_timeout_s": 1.5,
+    "spoof_vel_diff_mps": 3.0,
+    "spoof_pos_jump_m": 15.0,
+    "spoof_wildnav_diff_m": 45.0,
+    "suspect_to_denied_s": 1.5,
+    "suspect_to_gnss_s": 3.0,
+    "gnss_recovery_clean_s": 12.0,
+    "gnss_recovery_vel_diff_mps": 1.5,
+    "gnss_recovery_pos_diff_m": 25.0,
+    "wildnav_min_inliers": 25,
+    "wildnav_scale_min": 0.85,
+    "wildnav_scale_max": 1.15,
+    "wildnav_base_sigma_m": 12.0,
+    "wildnav_mahalanobis_chi2": 9.21,
+    "wildnav_confirm_fixes": 2,
+    "wildnav_stale_timeout_s": 15.0,
+    "optflow_min_quality": 0.30,
+    "optflow_loss_timeout_s": 5.0
+  },
+  "obstacle_avoidance": {
+    "terminal_inhibit_range_m": 25.0,
+    "soft_corridor_min_agl_m": 4.0,
+    "soft_corridor_lateral_margin_m": 1.5,
+    "neighbor_repulsion_radius_m": 8.0
+  },
+  "target_acquisition": {
+    "allowed_classes": ["vehicle", "truck", "target", "tank", "person"],
+    "min_confidence": 0.55,
+    "confirm_hits": 3,
+    "confirm_window": 5,
+    "min_bbox_area_px": 400.0,
+    "max_bbox_area_ratio": 0.55,
+    "claim_cluster_radius_m": 15.0,
+    "candidate_timeout_s": 1.5
+  },
+  "swarm": {
+    "comms_isolated_timeout_s": 5.0,
+    "peer_dead_timeout_s": 6.0,
+    "target_priority_bonus": 1000.0,
+    "default_salvo_size": 1
+  },
+  "arbiter": {
+    "watchdog_timeout_s": 0.20,
+    "max_pitch_rad": 0.75,
+    "max_roll_rad": 0.75,
+    "min_thrust": 0.08,
+    "max_thrust": 0.92,
+    "default_hover_thrust": 0.48
+  }
+}
