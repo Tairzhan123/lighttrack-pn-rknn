@@ -16,6 +16,7 @@
 | [`cpp/`](cpp/) | **Нативный C++17 стек для RK3576** (прямой RGA2-кроп из NV12, RKNN Zero-Copy `rknn_set_io_mem`, INT8, EKF, PN, Controller, UART MAVLink, MJPEG-сервер + скрипт кросс-компиляции [`cpp/build_rk3576.sh`](cpp/build_rk3576.sh)) |
 | [`cpp/models/`](cpp/models/) | Квантованные модели **INT8** и **FP16** для RK3588 и RK3576 + исходные ONNX |
 | [`configs/`](configs/) | Конфиги [`runtime.rk3588.json`](configs/runtime.rk3588.json), [`runtime.rk3576.json`](configs/runtime.rk3576.json) и физический профиль рамы [`vehicle_quad_x_615_siyi_n7.json`](configs/vehicle_quad_x_615_siyi_n7.json) |
+| [`hardware/khadas-edge2-os08a10-24.04/`](hardware/khadas-edge2-os08a10-24.04/) | Патч ядра `6.1.118`, собранный образ `Image-os08a10-1080p60-autodefault`, DTB и настройки ISP IQ для **OS08A10 `1920×1080 NV12 @ 60 FPS`** на Khadas Edge2 |
 | [`deploy/`](deploy/) | Скрипт сборки релизных пакетов [`deploy/make_packages.sh`](deploy/make_packages.sh) и инструкции развёртывания [`deploy/README.md`](deploy/README.md) |
 | [`dist/`](dist/) | **Готовые автономные пакеты для прямой загрузки на платы** (`khadas-rk3588-pn-lighttrack.tar.gz` и `rk3576-cpp-pn-lighttrack.tar.gz`) |
 | [`tests/`](tests/) и [`cpp/tests/`](cpp/tests/) | Автономные тесты без железа (**47 Python-тестов** + **9 нативных C++17-тестов**) |
@@ -27,8 +28,8 @@
 
 | Параметр | Результат |
 |---|---|
-| Частота в ожидании (`FLIGHT`, камера 1080p UYVY → 720p BGR через RGA) | **`30.3 FPS`** (100% аппаратной частоты камеры) |
-| Полный боевой цикл (`COORDINATE`: RGA + LightTrack INT8 + BoxGuard + EKF + PN + Controller + H.265 UDP + браузер MJPEG) | **`29.5 – 30.5 FPS`** (`DroneControl PS: 30.48 Hz`) |
+| Частота в ожидании (`FLIGHT`, OS08A10 1080p60 NV12 → 720p BGR через RGA) | **`60.02 – 60.09 FPS`** (100% аппаратной частоты камеры) |
+| Полный боевой цикл (`COORDINATE`: RGA + LightTrack INT8 + BoxGuard + EKF + PN + Controller + H.265 UDP) | **`58.2 – 59.62 Hz`** в полёте / **`48 – 50.1 Hz`** с открытым браузером (`max_encode_fps = 20`, Cortex-A76 `cpu4–7`) |
 | Инференс `lighttrack_update_rk3588_256_int8.rknn` на NPU | **`7.8 ms`** (полный `Lighttrack.track()` — **`13.2 ms` p50**) |
 | Кодирование браузерного MJPEG 1280×720 (`raw BGR` zero-copy) | **`10.5 ms`** (при 0 клиентах — `0 ms`, пропускается) |
 | Синхронизация часов с FCU (`TIMESYNC`, 100 Hz `ATTITUDE`) | **`0` обрывов**, `RTT ≈ 3.6 ms`, погрешность `< 3 ms` |

@@ -17,7 +17,7 @@
     "height": 1080,
     "fps": 60,
     "timestamp_source": "hardware_monotonic",
-    "pixel_format": "UYVY",
+    "pixel_format": "NV12",
     "buffer_count": 2,
     "read_timeout_ms": 1000
   },

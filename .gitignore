@@ -10,6 +10,7 @@ venv/
 high_alt_drone_ws/
 cpp/build_rk3576/
 cpp/sysroot/
+hardware/khadas-edge2-os08a10-24.04/candidate/Image-os08a10-1080p60
 build/
 install/
 log/

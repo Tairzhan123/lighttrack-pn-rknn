@@ -59,7 +59,8 @@
 - **Рабочий каталог:** `/home/khadas/PN`
 - **Python virtualenv сервиса:** `/home/khadas/Desktop/stream_lighttrack_old/.venv/bin/python3`
 - **Systemd-сервис:** `camera_starter.service` (запускает `python3 -m lighttrack_control --config /home/khadas/PN/configs/runtime.rk3588.json`, ждёт `/dev/ttyACM0`).
-- **Камера:** `/dev/video33`, аппаратный выход `1920×1080 UYVY @ 30.3 FPS` → RGA ресайз в `1280×720 BGR` (`buffer_count: 2`).
+- **Камера:** `/dev/video33` (OS08A10 на CAM2 `4-0036`, 2 MIPI-линии, ядро `6.1.118 #3` `Image-os08a10-1080p60-autodefault` + ISP IQ `FpsValue=60, lsc_v2=0`), аппаратный выход `1920×1080 NV12 @ 60.02 FPS` → RGA ресайз в `1280×720 BGR` (`buffer_count: 2`). Стоковое ядро `/boot/Image` сохранено в меню `/boot/extlinux/extlinux.conf`.
+- **Пакет ядра 1080p60:** `hardware/khadas-edge2-os08a10-24.04/` (патч `0001-os08a10-add-1080p60-modes-2-and-4-lane.patch`, ядро `Image-os08a10-1080p60-autodefault`, DTB, конфиг и `os08a10_default_default.json`).
 - **Автопилот:** ArduCopter на `/dev/ttyACM0` (`921600 baud`, `ATTITUDE` 100 Гц, `TIMESYNC`).
 - **Превью:** `http://127.0.0.1:17833/` через `ssh -L 17833:127.0.0.1:17833 khadas@192.168.50.34`.
 - **Логи полётов:** `/home/khadas/PN/logs/flight-*.jsonl` (пишутся автоматически при арминге).
@@ -114,9 +115,11 @@
 ---
 
 ## 6. Подтверждённые метрики (проверено на железе)
-- **Idle на Khadas RK3588 (с открытым браузером 720p MJPEG):** `30.31 FPS` (было `23.5 FPS`).
-- **Активный трекинг `COORDINATE` (INT8 + BoxGuard + EKF + PN + Controller + H.265 UDP + MJPEG):** `29.5 – 30.5 FPS` (`DroneControl PS: 30.48 Hz`, было `10.0 FPS`).
-- **Задержки на Khadas RK3588:** RGA crop `0.59 ms` p50, NPU INT8 `x_model` `7.8 ms`, полный `Lighttrack.track()` `13.2 ms` p50, MJPEG `raw BGR` `10.5 ms`, `TIMESYNC RTT` `3.6 ms` (`0` обрывов), IMU `100.0 Hz`.
+- **Idle на Khadas RK3588 (ядро OS08A10 1080p60, NV12, с открытым браузером 720p MJPEG):** `60.02 – 60.09 FPS` (было `23.5 FPS` на стоке).
+- **Активный трекинг `COORDINATE` (INT8 + BoxGuard + EKF + PN + Controller + H.265 UDP):**
+  - Без браузера (боевой полёт): **`58.2 – 59.62 Hz`** (`DroneControl PS: 59.62 Hz`, было `10.0 Hz`).
+  - С открытым браузерным превью (`max_encode_fps = 20`, поток `lighttrack` закреплён на Cortex-A76 `cpu4–7`): **`48 – 50.1 Hz`**.
+- **Задержки на Khadas RK3588:** RGA crop `0.59 ms` p50, NPU INT8 `x_model` `7.8–8.5 ms`, полный `Lighttrack.track()` `12.3–15.5 ms`, MJPEG `raw BGR` `10.5 ms` (ограничен до 20 FPS), `TIMESYNC RTT` `3.6–4.2 ms` (`0` обрывов), IMU `100.0 Hz`.
 - **Прямой NV12 ROI-кроп C++17 (RK3576):** `0.53 ms` vs `2.22 ms` (полная конверсия в BGR), MAE `0.40`.
 - **Автотесты:**
   - Python на Khadas (`/home/khadas/PN`): **47/47 OK** (`1.93 s`, `0 skipped`).

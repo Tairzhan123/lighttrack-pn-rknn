@@ -86,6 +86,7 @@ class TrackingManager:
         self._worker_state = None
         self._worker_generation = None
         self._worker_epoch = None
+        self._worker_pinned = False
 
     async def on_tracking_start(self, event):
         if event.timestamp <= self._last_tracking_event or self._closed:
@@ -134,6 +135,15 @@ class TrackingManager:
 
     def _infer(self, frame, timestamp, roi, generation, snapshot):
         """Only this executor accesses native tracker state and RKNN models."""
+        if not self._worker_pinned:
+            self._worker_pinned = True
+            try:
+                import os
+                if hasattr(os, "sched_setaffinity") and (os.cpu_count() or 0) >= 8:
+                    # Keep NPU inference + postprocess on Cortex-A76 big cores (RK3588 cpu4-7).
+                    os.sched_setaffinity(0, {4, 5, 6, 7})
+            except OSError:
+                pass
         started = time.monotonic()
         if self._worker_generation != generation:
             x, y, w, h = roi

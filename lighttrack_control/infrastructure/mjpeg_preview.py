@@ -135,6 +135,7 @@ class MjpegPreviewServer(AbstractContextManager):
         *,
         jpeg_quality=78,
         stale_fps_s=1.5,
+        max_encode_fps=20.0,
         on_roi=None,
         on_stop=None,
     ):
@@ -142,6 +143,7 @@ class MjpegPreviewServer(AbstractContextManager):
         self.port = int(port)
         self.jpeg_quality = int(jpeg_quality)
         self.stale_fps_s = float(stale_fps_s)
+        self.max_encode_fps = float(max_encode_fps)
         self._on_roi = on_roi
         self._on_stop = on_stop
 
@@ -149,12 +151,14 @@ class MjpegPreviewServer(AbstractContextManager):
         self._input_cond = threading.Condition()
         self._pending_frame = None
         self._pending_meta = None
+        self._last_encode_submit = 0.0
 
         self._output_cond = threading.Condition()
         self._latest_packet = None
         self._frame_seq = 0
+        self._pipeline_seq = 0
         self._active_clients = 0
-        self._frame_times = deque(maxlen=40)
+        self._frame_times = deque(maxlen=60)
         self._status_meta = {"state": None, "tracking": False, "score": None, "track_ms": None}
 
         self._server = None
@@ -304,23 +308,31 @@ class MjpegPreviewServer(AbstractContextManager):
             "active_template_index": active_template_index,
             "recovery_scan": bool(recovery_scan),
         }
-        # Skip expensive CPU JPEG encoding when no browser client is connected.
+        # Always measure true pipeline FPS regardless of browser MJPEG encode throttle.
+        now_ns = time.monotonic_ns()
         with self._output_cond:
             has_clients = self._active_clients > 0
+            self._pipeline_seq += 1
+            self._frame_times.append(now_ns)
+            self._status_meta = {
+                "state": state,
+                "tracking": bool(tracking),
+                "score": score,
+                "track_ms": track_ms,
+                "peak_separation": peak_separation,
+                "active_template_index": active_template_index,
+                "recovery_scan": bool(recovery_scan),
+            }
             if not has_clients:
-                ready_ns = time.monotonic_ns()
                 self._frame_seq += 1
-                self._frame_times.append(ready_ns)
-                self._status_meta = {
-                    "state": state,
-                    "tracking": bool(tracking),
-                    "score": score,
-                    "track_ms": track_ms,
-                    "peak_separation": peak_separation,
-                    "active_template_index": active_template_index,
-                    "recovery_scan": bool(recovery_scan),
-                }
                 return
+        # Throttle CPU JPEG encoding (e.g. 20 FPS) so browser preview never steals GIL/cache
+        # from the 60 FPS LightTrack + EKF + PN flight control loop.
+        now_s = now_ns / 1e9
+        min_interval = (1.0 / self.max_encode_fps) if self.max_encode_fps > 0 else 0.0
+        if min_interval > 0.0 and (now_s - self._last_encode_submit) < min_interval:
+            return
+        self._last_encode_submit = now_s
         with self._input_cond:
             self._pending_frame = frame
             self._pending_meta = meta
@@ -338,6 +350,7 @@ class MjpegPreviewServer(AbstractContextManager):
         peak_separation=None,
         active_template_index=None,
         recovery_scan=False,
+        _from_encoder=False,
     ):
         """Publish pre-encoded JPEG bytes directly (useful for tests or external encoders)."""
         if self._stop.is_set():
@@ -355,8 +368,10 @@ class MjpegPreviewServer(AbstractContextManager):
         with self._output_cond:
             self._frame_seq += 1
             self._latest_packet = (bytes(jpeg_bytes), int(capture_ns or 0), ready_ns, meta)
-            self._frame_times.append(ready_ns)
-            self._status_meta = meta
+            if not _from_encoder:
+                self._pipeline_seq += 1
+                self._frame_times.append(ready_ns)
+                self._status_meta = meta
             self._output_cond.notify_all()
 
     def _encode_jpeg(self, frame, is_bgr):
@@ -405,6 +420,7 @@ class MjpegPreviewServer(AbstractContextManager):
                     peak_separation=meta.get("peak_separation"),
                     active_template_index=meta.get("active_template_index"),
                     recovery_scan=meta.get("recovery_scan", False),
+                    _from_encoder=True,
                 )
             except Exception:
                 logger.warning("MJPEG frame encoding failed", exc_info=True)
@@ -419,7 +435,7 @@ class MjpegPreviewServer(AbstractContextManager):
                 if age_s <= self.stale_fps_s and span_ns > 0:
                     fps = (len(self._frame_times) - 1) * 1e9 / span_ns
             return {
-                "frames": self._frame_seq,
+                "frames": self._pipeline_seq,
                 "fps": round(fps, 2),
                 "state": self._status_meta.get("state"),
                 "tracking": bool(self._status_meta.get("tracking", False)),
